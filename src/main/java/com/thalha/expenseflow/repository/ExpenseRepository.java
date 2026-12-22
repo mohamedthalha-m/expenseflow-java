@@ -20,4 +20,11 @@ public interface ExpenseRepository extends JpaRepository<Expense, Integer> {
                           @Param("categoryId") Integer categoryId,
                           @Param("start") LocalDate start,
                           @Param("end") LocalDate end);
+
+    @Query("select e.category.name, sum(e.amount) from Expense e " +
+            "where e.user.id = :userId and e.expenseDate between :start and :end " +
+            "group by e.category.name")
+    List<Object[]> totalsByCategory(@Param("userId") Integer userId,
+                                    @Param("start") LocalDate start,
+                                    @Param("end") LocalDate end);
 }
