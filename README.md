@@ -232,7 +232,7 @@ Hibernate manages the schema automatically (`spring.jpa.hibernate.ddl-auto=updat
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/thalha547/expenseflow-java.git
+git clone https://github.com/mohamedthalha-m/expenseflow-java.git
 cd expenseflow-java
 ```
 
@@ -330,4 +330,4 @@ npm run build
 
 ## Author
 
-**Thalha** — [@thalha547](https://github.com/thalha547)
+**Mohamed Thalha M** — [@mohamedthalha-m](https://github.com/mohamedthalha-m)
