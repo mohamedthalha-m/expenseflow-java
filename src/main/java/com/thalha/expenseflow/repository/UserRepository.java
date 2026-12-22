@@ -6,4 +6,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface UserRepository extends JpaRepository<User, Integer> {
     boolean existsByEmail(String email);   // Spring writes the query for you
     User findByEmail(String email);
+    boolean existsByUsername(String username);
 }

@@ -2,9 +2,12 @@ package com.thalha.expenseflow.controller;
 
 import com.thalha.expenseflow.entity.User;
 import com.thalha.expenseflow.repository.UserRepository;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
-import jakarta.servlet.http.HttpSession;
+import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -18,29 +21,79 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public String register(@RequestBody User user) {
-        if (repository.existsByEmail(user.getEmail())) {
-            return "Email already exists";
+    public ResponseEntity<Map<String, String>> register(@RequestBody Map<String, String> body) {
+        String username = body.get("username");
+        String email = body.get("email");
+        String password = body.get("password");
+
+        if (blank(username) || blank(email) || blank(password)) {
+            return message(400, "All fields are required");
         }
-        user.setPassword(encoder.encode(user.getPassword()));  // hash it
+        if (repository.existsByEmail(email) || repository.existsByUsername(username)) {
+            return message(400, "Username or email already exists");
+        }
+        User user = new User();
+        user.setUsername(username);
+        user.setEmail(email);
+        user.setPassword(encoder.encode(password));
         repository.save(user);
-        return "Registered successfully";
+        return message(201, "User registered successfully");
     }
 
     @PostMapping("/login")
-    public String login(@RequestBody User request, HttpSession session) {
-        User user = repository.findByEmail(request.getEmail());
+    public ResponseEntity<Map<String, Object>> login(@RequestBody Map<String, String> body,
+                                                     HttpSession session) {
+        String email = body.get("email");
+        String password = body.get("password");
 
-        if (user == null || !encoder.matches(request.getPassword(), user.getPassword())) {
-            return "Invalid email or password";
+        if (blank(email) || blank(password)) {
+            return ResponseEntity.status(400).body(Map.of("message", "All fields are required"));
         }
-        session.setAttribute("userId", user.getId());   // remember this user
-        return "Login successful";
+        User user = repository.findByEmail(email);
+        if (user == null || !encoder.matches(password, user.getPassword())) {
+            return ResponseEntity.status(401).body(Map.of("message", "Invalid credentials"));
+        }
+        session.setAttribute("userId", user.getId());
+        session.setAttribute("username", user.getUsername());
+
+        Map<String, Object> userInfo = new HashMap<>();
+        userInfo.put("id", user.getId());
+        userInfo.put("username", user.getUsername());
+        userInfo.put("email", user.getEmail());
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("message", "Logged in successfully");
+        result.put("user", userInfo);
+        return ResponseEntity.ok(result);
     }
 
-    @GetMapping("/me")
-    public String me(HttpSession session) {
+    @PostMapping("/logout")
+    public Map<String, String> logout(HttpSession session) {
+        session.invalidate();
+        return Map.of("message", "Logged out successfully");
+    }
+
+    @GetMapping("/check")
+    public Map<String, Object> check(HttpSession session) {
         Object userId = session.getAttribute("userId");
-        return userId == null ? "Not logged in" : "Logged in as user " + userId;
+        Map<String, Object> result = new HashMap<>();
+        if (userId == null) {
+            result.put("isAuthenticated", false);
+            return result;
+        }
+        Map<String, Object> userInfo = new HashMap<>();
+        userInfo.put("id", userId);
+        userInfo.put("username", session.getAttribute("username"));
+        result.put("isAuthenticated", true);
+        result.put("user", userInfo);
+        return result;
+    }
+
+    private boolean blank(String s) {
+        return s == null || s.isBlank();
+    }
+
+    private ResponseEntity<Map<String, String>> message(int status, String text) {
+        return ResponseEntity.status(status).body(Map.of("message", text));
     }
 }

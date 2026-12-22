@@ -1,6 +1,5 @@
 package com.thalha.expenseflow.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 
@@ -11,16 +10,10 @@ public class Budget {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    private BigDecimal monthlyLimit;
+    private BigDecimal amount;
 
-    @ManyToOne
-    @JoinColumn(name = "category_id")
-    private Category category;
-
-    @ManyToOne
-    @JoinColumn(name = "user_id")
-    @JsonIgnore
-    private User user;
+    @Column(name = "budget_month")
+    private Integer month;
 
     public Integer getId() {
         return id;
@@ -30,12 +23,28 @@ public class Budget {
         this.id = id;
     }
 
-    public BigDecimal getMonthlyLimit() {
-        return monthlyLimit;
+    public BigDecimal getAmount() {
+        return amount;
     }
 
-    public void setMonthlyLimit(BigDecimal monthlyLimit) {
-        this.monthlyLimit = monthlyLimit;
+    public void setAmount(BigDecimal amount) {
+        this.amount = amount;
+    }
+
+    public Integer getMonth() {
+        return month;
+    }
+
+    public void setMonth(Integer month) {
+        this.month = month;
+    }
+
+    public Integer getYear() {
+        return year;
+    }
+
+    public void setYear(Integer year) {
+        this.year = year;
     }
 
     public Category getCategory() {
@@ -53,4 +62,15 @@ public class Budget {
     public void setUser(User user) {
         this.user = user;
     }
+
+    @Column(name = "budget_year")
+    private Integer year;
+
+    @ManyToOne
+    @JoinColumn(name = "category_id")
+    private Category category;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
 }

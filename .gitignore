@@ -31,3 +31,25 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Frontend / Node ###
+node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.*
+frontend-old/
+
+### Python ML Service ###
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+ml-service/env/
+
+### Environment & OS ###
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db

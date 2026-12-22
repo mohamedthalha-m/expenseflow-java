@@ -16,6 +16,16 @@ public class Category{
 
     private boolean preset;
 
+    private Integer userId;     // null for default categories
+
+    public Integer getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Integer userId) {
+        this.userId = userId;
+    }
+
     public Integer getId() {
         return id;
     }
